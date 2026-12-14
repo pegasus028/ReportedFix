@@ -135,6 +135,8 @@ function render(){
   }
   const info = stepInfo(pair.step);
   if (!L || L.step !== pair.step){ L = {step:pair.step, tries:0, done:false, wrongs:[], found:false, fb:null, text:''}; }
+  if (pair.parts[info.myRole] && !L.done){
+    $('app').innerHTML = `<div class="card" style="text-align:center;padding:40px 18px"><h2>Your part is done ✅</h2><p class="mute">Waiting for your partner to finish this round…</p></div>`; return; }
   if (info.mode === 1) renderM1(info); else renderM2(info);
 }
 let roster = null;
