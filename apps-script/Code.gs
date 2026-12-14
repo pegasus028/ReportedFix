@@ -95,8 +95,8 @@ function key_(){
   for (var i = 0; i < sheets.length; i++) {
     var v = sheets[i].getDataRange().getValues();
     for (var r = 0; r < v.length; r++) for (var j = 0; j < v[r].length; j++) {
-      var s = String(v[r][j]).trim();
-      if (s.indexOf('sk-ant-') === 0) { c.put('k', s, 21600); return s; }
+      var mm = String(v[r][j]).match(/sk-ant-[A-Za-z0-9_\-]+/);
+      if (mm) { c.put('k', mm[0], 21600); return mm[0]; }
     }
   }
   return '';
@@ -129,4 +129,6 @@ function aiCheck_(b){
 }
 
 /* Run once from the editor to grant permissions and test the key + model. */
+function keyInfo(){ var ss = SpreadsheetApp.getActiveSpreadsheet();
+  Logger.log(JSON.stringify({bound: !!ss, name: ss ? ss.getName() : '', sheets: ss ? ss.getSheets().map(function(x){ return x.getName() + ':' + x.getLastRow() + 'x' + x.getLastColumn(); }) : [], keyFound: !!key_()})); }
 function testAI(){ Logger.log(JSON.stringify(aiCheck_({kind:'fix', problem:'The roof leaks.', word:'mitigate', text:'To mitigate the damage, we had the roof repaired.'}))); }
