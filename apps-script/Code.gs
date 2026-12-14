@@ -1,7 +1,7 @@
 /* Report and Fix backend — Apps Script web app bound to the "Report and Fix" Google Sheet
    (Execute as: Me, Access: Anyone).
    - Class list: a second, private script file Roster.gs defines ROSTER (same as Causative Lab); not in the repo.
-   - Claude API key: read server-side from the bound Sheet (any cell whose value starts with "sk-ant-").
+   - Claude API key: read server-side from the teacher's Sheet (bound, or SHEET_ID in the private block) (any cell whose value starts with "sk-ant-").
      It never reaches the browser or the repo.
    - Pairs and scores live in Script Properties (P:<code> per pair, T:<code> per board row).
    - Every finished task is also logged to the "Log" sheet so the teacher has each pair's work afterwards. */
@@ -80,8 +80,11 @@ function done_(b){
   return {ok:true, pair:pub_(p)};
 }
 
+/* The Sheet: bound container, or SHEET_ID defined in the private editor-only block (never in the repo). */
+function ss_(){ var ss = null; try { ss = SpreadsheetApp.getActiveSpreadsheet(); } catch (e) {}
+  if (!ss && typeof SHEET_ID !== 'undefined') ss = SpreadsheetApp.openById(SHEET_ID); return ss; }
 function log_(row){
-  var ss = SpreadsheetApp.getActiveSpreadsheet(); if (!ss) return;
+  var ss = ss_(); if (!ss) return;
   var sh = ss.getSheetByName('Log');
   if (!sh) { sh = ss.insertSheet('Log'); sh.appendRow(['Time', 'Pair code', 'Student', 'Mode', 'Task', 'Item', 'Keyword', 'Answer', 'Points', 'Pair total']); }
   sh.appendRow(row);
@@ -90,7 +93,7 @@ function log_(row){
 function key_(){
   var c = CacheService.getScriptCache(), k = c.get('k');
   if (k) return k;
-  var ss = SpreadsheetApp.getActiveSpreadsheet(); if (!ss) return '';
+  var ss = ss_(); if (!ss) return '';
   var sheets = ss.getSheets();
   for (var i = 0; i < sheets.length; i++) {
     var v = sheets[i].getDataRange().getValues();
@@ -129,6 +132,6 @@ function aiCheck_(b){
 }
 
 /* Run once from the editor to grant permissions and test the key + model. */
-function keyInfo(){ var ss = SpreadsheetApp.getActiveSpreadsheet();
+function keyInfo(){ var ss = ss_();
   Logger.log(JSON.stringify({bound: !!ss, name: ss ? ss.getName() : '', sheets: ss ? ss.getSheets().map(function(x){ return x.getName() + ':' + x.getLastRow() + 'x' + x.getLastColumn(); }) : [], keyFound: !!key_()})); }
-function testAI(){ Logger.log(JSON.stringify(aiCheck_({kind:'fix', problem:'The roof leaks.', word:'mitigate', text:'To mitigate the damage, we had the roof repaired.'}))); }
+function testAI(){ keyInfo(); Logger.log(JSON.stringify(aiCheck_({kind:'fix', problem:'The roof leaks.', word:'mitigate', text:'To mitigate the damage, we had the roof repaired.'}))); }
