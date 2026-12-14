@@ -26,7 +26,7 @@ window.SCENES = [
     eg:{ rep:'Village Kitchens Flooded Overnight', fix:'They had the new fridge put on concrete blocks.' } },
   { id:'S6', img:'img/e06.jpg', title:'The riverbank',
     problem:'Many old trees on the riverbank were cut down, so nothing held the soil when the river rose.',
-    rep:['exacerbated','prolonged','aftermath'], fix:['mitigate','resilient','relief'],
+    rep:['exacerbated','prolonged','aftermath'], fix:['mitigate','resilient','subsided'],
     eg:{ rep:'Flooding Made Worse as Riverside Trees Are Cut Down', fix:'The village had young trees planted along the bank.' } },
   { id:'S7', img:'img/e08.jpg', title:'The guest room',
     problem:'This homestay bedroom has no hot shower and just one fan. Guests are complaining.',
@@ -34,7 +34,7 @@ window.SCENES = [
     eg:{ rep:'Homestay Guests Left Without Hot Water', fix:'The owner had a hot shower fitted in every room.' } },
   { id:'S8', img:'img/e10.jpg', title:'The booking form',
     problem:'Guests wrote nice comments about the homestay, but mosquitoes bit them all night.',
-    rep:['drawback','complimentary','amenities'], fix:['complimentary','eligible','amenities'],
+    rep:['drawback','complimentary','amenities'], fix:['complimentary','drawback','amenities'],
     eg:{ rep:'Guests Bitten All Night in Riverside Homestay', fix:'The owner got new nets hung over every bed.' } },
   { id:'S9', img:'img/e11.jpg', title:'The dark dinner',
     problem:'The electricity went off in the middle of dinner, and the guests had to eat by candlelight.',
@@ -42,7 +42,7 @@ window.SCENES = [
     eg:{ rep:'Homestay Dinner Ruined by Power Cut', fix:'The owner had a small generator installed behind the kitchen.' } },
   { id:'S10', img:'img/e12.jpg', title:'Too many bookings',
     problem:'After a video went viral, the little homestay received far more bookings than it can handle.',
-    rep:['inundated','ambivalent','heritage'], fix:['hospitality','etiquette','heritage'],
+    rep:['inundated','ambivalent','heritage'], fix:['hospitality','etiquette','eligible'],
     eg:{ rep:'Tiny Homestay Flooded with Bookings', fix:'The owner had two extra rooms built for the new guests.' } }
 ];
 

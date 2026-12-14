@@ -67,7 +67,7 @@ button.ghost{background:#e8e3d8;color:var(--ink)}
 <main id="app"></main>
 <div class="toast hidden" id="toast"></div>
 <script src="config.js?v=2"></script>
-<script src="data.js?v=2"></script>
+<script src="data.js?v=3"></script>
 <script>
 const API_URL = window.API_URL, POLL_MS = 1500, LS = 'rfix-v1';
 const $ = id => document.getElementById(id);
@@ -104,7 +104,7 @@ function stepInfo(n){
 }
 
 /* ---------- rule-based fallback checker (used only if the AI check is unavailable) ---------- */
-const IRR = 'been born beaten become begun bent bitten blown broken brought built burnt bought caught chosen come cost cut done drawn drunk driven eaten fallen fed felt fought found flown forgotten forgiven frozen got gotten given gone grown hung had heard hidden hit held hurt kept known laid led left lent let lain lost made meant met paid put read ridden rung risen run said seen sold sent set shaken shot shown shut sung sunk sat slept spoken spent spread stood stolen stuck struck sworn swept swum taken taught torn told thought thrown understood woken worn won written'.split(' ');
+const IRR = 'rebuilt remade redone dug lit spoilt spilt been born beaten become begun bent bitten blown broken brought built burnt bought caught chosen come cost cut done drawn drunk driven eaten fallen fed felt fought found flown forgotten forgiven frozen got gotten given gone grown hung had heard hidden hit held hurt kept known laid led left lent let lain lost made meant met paid put read ridden rung risen run said seen sold sent set shaken shot shown shut sung sunk sat slept spoken spent spread stood stolen stuck struck sworn swept swum taken taught torn told thought thrown understood woken worn won written'.split(' ');
 const isV3 = w => /^[a-z]+(ed|en)$/.test(w) || IRR.includes(w);
 function ruleCheck(kind, word, text){
   const t = text.toLowerCase().replace(/[^a-z' ]/g, ' '), w = t.split(/\s+/).filter(Boolean);

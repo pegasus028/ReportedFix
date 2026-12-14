@@ -116,7 +116,10 @@ function aiCheck_(b){
   var sys = 'You check sentences written by Thai M5 students (CEFR A2-C1) in a classroom game. Use British English. Be fair and encouraging: accept small spelling slips, and accept any correct tense. '
     + 'Reply with JSON only, no other text: {"structure":true|false,"keyword":true|false,"fits":true|false,"hint":"..."}. '
     + '"structure": the required structure is present and correctly formed. "keyword": the keyword (or a correct form of it, e.g. a different tense or word form that keeps its meaning) is used correctly and naturally. '
-    + '"fits": the sentence is about the problem described. "hint": at most 18 words; if anything is wrong, give a hint that points to the fix without writing the full answer; if all is right, give short praise.';
+    + '"fits": true if the sentence reports the problem in the picture or describes a sensible way to solve it. '
+    + 'Be generous with the keyword: if it is used with the right meaning (any correct form), mark it true even if the sentence is a little awkward. '
+    + 'For the Reporter, a headline that leaves out "be" (e.g. "Homes Submerged After Storm") counts as a correct passive. '
+    + 'For the Fixer, the causative may appear in any clause of the sentence. "hint": at most 18 words; if anything is wrong, give a hint that points to the fix without writing the full answer; if all is right, give short praise.';
   var user = 'Problem in the picture: ' + problem + '\nTask: ' + task + '\nKeyword: ' + word + '\nStudent sentence: ' + text;
   try {
     var r = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
