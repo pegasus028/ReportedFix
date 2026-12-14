@@ -68,6 +68,7 @@ button.ghost{background:#e8e3d8;color:var(--ink)}
 <div class="toast hidden" id="toast"></div>
 <script src="config.js?v=2"></script>
 <script src="data.js?v=3"></script>
+<script src="models-data.js?v=1"></script>
 <script>
 const API_URL = window.API_URL, POLL_MS = 1500, LS = 'rfix-v1';
 const $ = id => document.getElementById(id);
@@ -207,7 +208,8 @@ function fbHTML(){
   const r = L.fb, c = (v, t) => `<span class="chk ${v ? 'y' : 'n'}">${v ? '✓' : '✗'} ${t}</span>`;
   const all = r.structure && r.keyword && r.fits;
   return `<div class="fb ${all ? 'ok' : 'bad'}"><div class="checks">${c(r.structure, L.kind === 'rep' ? 'Passive' : 'Causative')}${c(r.keyword, 'Keyword')}${c(r.fits, 'Fits the picture')}</div>
-    ${esc(r.hint || '')}${L.pts != null ? `<div style="margin-top:6px"><b>+${L.pts} points</b></div>` : ''}${L.done && L.text ? `<div class="mute" style="margin-top:6px">“${esc(L.text)}”</div>` : ''}</div>`;
+    ${esc(r.hint || '')}${L.pts != null ? `<div style="margin-top:6px"><b>+${L.pts} points</b></div>` : ''}${L.done && L.text ? `<div class="mute" style="margin-top:6px">“${esc(L.text)}”</div>` : ''}</div>
+    ${L.done && L.model ? `<div class="fb ok"><b>Model answer:</b> ${esc(L.model)}</div>` : ''}`;
 }
 async function submitM1(info, word){
   const text = ($('tx').value || '').trim();
@@ -224,6 +226,8 @@ async function submitM1(info, word){
   render();
 }
 async function finishM1(info, word, res, firstTime){
+  const sc = info.scene, mm = window.MODELS && MODELS[sc.id] && MODELS[sc.id][info.myRole];
+  L.model = (!(res.structure && res.keyword && res.fits) && mm && mm[word]) ? mm[word] : '';
   const pts = (res.structure ? 3 : 0) + (res.keyword ? 1 : 0) + (firstTime ? 1 : 0);
   L.pts = pts; L.done = true; render();
   post({part:info.myRole, pts, asked:1, first:firstTime ? 1 : 0, text:L.text, mode:'Report and Fix', item:info.scene.id, word});
