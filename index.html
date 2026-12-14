@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Report and Fix · English 4</title>
+<style>
+:root{--ink:#1d2433;--mute:#5d6577;--line:#d9dde6;--bg:#f4f1ea;--card:#fff;--rep:#b8442f;--fix:#2f6d9e;--ok:#2f7d52;--bad:#b8442f;--gold:#c8961e}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:18px}
+header{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#1d2433;color:#fff;position:sticky;top:0;z-index:5}
+header .brand{font-weight:800;font-size:20px;letter-spacing:.3px}
+header .brand em{color:#f2c14e;font-style:normal}
+header .who{flex:1;font-size:15px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .pill{background:#2e3850;border-radius:999px;padding:6px 12px;font-weight:700;font-size:16px;white-space:nowrap}
+header .pill.score{background:var(--gold);color:#1d2433}
+main{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+h1{font-size:30px;margin:6px 0 4px}h2{font-size:22px;margin:0 0 8px}
+.mute{color:var(--mute)}
+label{display:block;font-weight:700;margin:14px 0 6px}
+select,input[type=text],textarea{width:100%;font-size:20px;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font-family:inherit}
+textarea{min-height:110px;resize:vertical}
+button{font-size:20px;font-weight:700;border:0;border-radius:12px;padding:14px 22px;cursor:pointer;background:#1d2433;color:#fff;font-family:inherit}
+button:disabled{opacity:.4;cursor:default}
+button.ghost{background:#e8e3d8;color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.modeTag{display:inline-block;font-size:14px;font-weight:800;letter-spacing:1px;text-transform:uppercase;padding:4px 10px;border-radius:6px;background:#e8e3d8;margin-bottom:6px}
+.scene{position:relative;border-radius:14px;overflow:hidden;margin-bottom:12px;background:#ddd}
+.scene img{display:block;width:100%;max-height:44vh;object-fit:cover}
+.scene .cap{position:absolute;left:0;right:0;bottom:0;padding:10px 14px;background:rgba(255,255,255,.93);font-size:17px;line-height:1.35}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.role{border:3px solid var(--line);border-radius:14px;padding:10px 12px;font-size:16px;opacity:.6}
+.role.me{opacity:1}
+.role.rep.me{border-color:var(--rep)}.role.fix.me{border-color:var(--fix)}
+.role b.t{display:block;font-size:18px}
+.role.rep b.t{color:var(--rep)}.role.fix b.t{color:var(--fix)}
+.kw{display:inline-block;background:#fff4cc;border:2px solid #e6c34d;border-radius:8px;padding:2px 10px;font-weight:800;font-size:19px;margin-top:4px}
+.frame{font-size:15px;color:var(--mute);margin:4px 0 8px}
+.fb{border-radius:12px;padding:12px 14px;margin-top:12px;font-size:18px;line-height:1.4}
+.fb.ok{background:#e3f3e8;border:2px solid var(--ok)}
+.fb.bad{background:#fbe9e5;border:2px solid var(--bad)}
+.fb.wait{background:#eef1f7;border:2px dashed #9aa4ba}
+.checks{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.chk{font-size:15px;font-weight:700;padding:4px 10px;border-radius:999px;background:#eee}
+.chk.y{background:#d3eedc;color:#1f5a39}.chk.n{background:#f6d6cf;color:#7d2a1b}
+.sent{font-size:26px;line-height:2.1;margin:10px 0}
+.w{display:inline-block;padding:2px 8px;margin:0 2px;border-radius:8px;border:2px solid transparent;cursor:pointer;user-select:none}
+.w.tap{background:#f1f3f8;border-color:#d0d5e2}
+.w.wrong{background:#f6d6cf;border-color:var(--bad);text-decoration:line-through}
+.w.err{background:#fff4cc;border-color:#e6c34d;font-weight:800}
+.w.fixed{background:#d3eedc;border-color:var(--ok);font-weight:800}
+.big{font-size:56px;font-weight:900;margin:8px 0}
+.toast{position:fixed;left:50%;top:80px;transform:translateX(-50%);background:var(--ok);color:#fff;font-weight:800;font-size:22px;padding:12px 22px;border-radius:14px;box-shadow:0 6px 20px rgba(0,0,0,.2);z-index:9;transition:opacity .4s}
+.hidden{display:none}
+.err-msg{color:var(--bad);font-weight:700;margin-top:10px}
+@media (max-width:620px){.roles{grid-template-columns:1fr}.sent{font-size:21px}header .who{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Report <em>&amp;</em> Fix</div>
+  <div class="who" id="who"></div>
+  <div class="pill" id="clock">--:--</div>
+  <div class="pill score" id="score">0</div>
+</header>
+<main id="app"></main>
+<div class="toast hidden" id="toast"></div>
+<script src="config.js?v=1"></script>
+<script src="data.js?v=1"></script>
+<script>
+const API_URL = window.API_URL, POLL_MS = 1500, LS = 'rfix-v1';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(method, body, params){
+  let url = API_URL; if (params) url += (url.indexOf('?') > -1 ? '&' : '?') + params;
+  const o = {method, redirect:'follow'};
+  if (method === 'POST'){ o.headers = {'Content-Type':'text/plain;charset=utf-8'}; o.body = JSON.stringify(body); }
+  const r = await fetch(url, o); return r.json();
+}
+let S = {}; try { S = JSON.parse(localStorage.getItem(LS) || '{}'); } catch(e){ S = {}; }
+function save(){ try { localStorage.setItem(LS, JSON.stringify(S)); } catch(e){} }
+let pair = null, timer = {running:false, expirationMs:0}, skew = 0, epoch = null;
+let L = null;             // local state for the current step
+let lastSig = '';
+
+/* ---------- deterministic sequence from the pair code ---------- */
+function hash(str){ let h = 2166136261; for (const c of str){ h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed){ let s = seed || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+function shuffled(arr, seed){ const a = arr.slice(), r = rng(seed); for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function stepInfo(n){
+  const code = S.code || 'X', cyc = Math.floor(n / 4), pos = n % 4;
+  if (pos < 2){
+    const order = shuffled(SCENES, hash(code + 'scenes'));
+    const sc = order[(cyc * 2 + pos) % order.length];
+    const h = hash(code + ':' + n);
+    let rep = sc.rep[h % sc.rep.length], fix = sc.fix[(h >>> 8) % sc.fix.length];
+    if (fix === rep) fix = sc.fix[((h >>> 8) + 1) % sc.fix.length];
+    return {mode:1, round:pos + 1, scene:sc, rep, fix, myRole: (pos === 0) === (S.role === 'A') ? 'rep' : 'fix'};
+  }
+  const order = shuffled(ERRORS, hash(code + 'errors'));
+  const it = order[(cyc * 2 + pos - 2) % order.length];
+  return {mode:2, round:pos - 1, item:it, myRole: (pos === 2) === (S.role === 'A') ? 'spot' : 'cor'};
+}
+
+/* ---------- rule-based fallback checker (used only if the AI check is unavailable) ---------- */
+const IRR = 'been born beaten become begun bent bitten blown broken brought built burnt bought caught chosen come cost cut done drawn drunk driven eaten fallen fed felt fought found flown forgotten forgiven frozen got gotten given gone grown hung had heard hidden hit held hurt kept known laid led left lent let lain lost made meant met paid put read ridden rung risen run said seen sold sent set shaken shot shown shut sung sunk sat slept spoken spent spread stood stolen stuck struck sworn swept swum taken taught torn told thought thrown understood woken worn won written'.split(' ');
+const isV3 = w => /^[a-z]+(ed|en)$/.test(w) || IRR.includes(w);
+function ruleCheck(kind, word, text){
+  const t = text.toLowerCase().replace(/[^a-z' ]/g, ' '), w = t.split(/\s+/).filter(Boolean);
+  let structure = false;
+  if (kind === 'rep'){
+    const BE = ['am','is','are','was','were','be','been','being'];
+    for (let i = 0; i < w.length; i++) if (isV3(w[i]) && (BE.includes(w[i-1]) || BE.includes(w[i-2]) || i > 0)) { structure = true; break; }
+  } else {
+    const H = ['have','has','had','having','get','gets','got','getting'];
+    for (let i = 0; i < w.length; i++) if (H.includes(w[i])) for (let j = i + 2; j <= Math.min(w.length - 1, i + 7); j++) if (isV3(w[j])) { structure = true; break; }
+  }
+  const stem = word === 'live up to' ? 'live up to' : word.toLowerCase().slice(0, Math.max(5, word.length - 3));
+  const keyword = t.indexOf(stem) > -1 || (word === 'live up to' && /liv\w* up to/.test(t));
+  return {structure, keyword, fits:true, hint: structure ? (keyword ? 'Well done!' : 'Use your keyword: ' + word + '.') :
+    (kind === 'rep' ? 'Check the passive: be + V3 (e.g. were damaged).' : 'Check the causative: have/get + thing + V3.'), rule:true};
+}
+
+/* ---------- screens ---------- */
+function render(){
+  $('who').textContent = S.name ? S.name + (pair && pair.b ? '  ·  Partner: ' + (S.role === 'A' ? pair.b : pair.a) : '') + '  ·  Pair ' + (S.code || '') : '';
+  $('score').textContent = pair ? pair.score : 0;
+  if (!S.name || !S.code || !S.role) return renderJoin();
+  if (!pair) return wait('Connecting…', '');
+  if (!pair.b) return wait('Waiting for your partner…', 'Ask your partner to choose her name and type pair code <b>' + esc(S.code) + '</b>.');
+  if (!timer.running){
+    if (timer.expirationMs && pair.step > 0) return over();
+    return wait('Ready! Waiting for your teacher to start…', 'You are <b>Partner ' + S.role + '</b>. Your partner is <b>' + esc(S.role === 'A' ? pair.b : pair.a) + '</b>.');
+  }
+  const info = stepInfo(pair.step);
+  if (!L || L.step !== pair.step){ L = {step:pair.step, tries:0, done:false, wrongs:[], found:false, fb:null, text:''}; }
+  if (info.mode === 1) renderM1(info); else renderM2(info);
+}
+let roster = null;
+async function loadRoster(){ try { const j = await api('GET', null, 'action=roster'); roster = (j && j.roster) || []; } catch(e){ roster = []; } if (!S.role) renderJoin(); }
+function renderJoin(){
+  const opts = roster && roster.length ? '<select id="nm"><option value="">Choose your name…</option>' + roster.map(n => '<option>' + esc(n) + '</option>').join('') + '</select>'
+    : (roster ? '<input type="text" id="nm" placeholder="Your nickname" maxlength="24">' : '<select id="nm" disabled><option>Loading class list…</option></select>');
+  $('app').innerHTML = `<div class="card"><h1>Report &amp; Fix</h1>
+    <p class="mute">Work with a partner. Each of you uses your own iPad.<br>Report the problem with a <b>passive</b> headline, fix it with a <b>causative</b>, then spot and fix mistakes.</p>
+    <label>1. Your name</label>${opts}
+    <label>2. Pair code (make one up with your partner, e.g. 4 numbers, and both type the same code)</label>
+    <input type="text" id="pc" inputmode="numeric" maxlength="8" placeholder="e.g. 2468" value="${esc(S.code || '')}">
+    <div class="row" style="margin-top:16px"><button id="joinBtn">Join</button></div><div class="err-msg" id="jerr"></div></div>`;
+  $('joinBtn').onclick = join;
+}
+async function join(){
+  const name = ($('nm').value || '').trim(), code = ($('pc').value || '').trim().toUpperCase().replace(/[^0-9A-Z]/g, '');
+  if (!name || !code){ $('jerr').textContent = 'Choose your name and type a pair code.'; return; }
+  $('joinBtn').disabled = true;
+  try {
+    const j = await api('POST', {action:'join', name, code});
+    if (!j.ok){ $('jerr').textContent = j.error || 'Could not join.'; $('joinBtn').disabled = false; return; }
+    S = {name, code, role:j.role, epoch:j.epoch}; save(); pair = j.pair; timer = j.timer; epoch = j.epoch; skew = j.now - Date.now(); render();
+  } catch(e){ $('jerr').textContent = 'No connection. Try again.'; $('joinBtn').disabled = false; }
+}
+function wait(title, sub){
+  $('app').innerHTML = `<div class="card" style="text-align:center;padding:40px 18px"><h2>${title}</h2><p class="mute">${sub}</p>
+    <p style="margin-top:28px"><button class="ghost" id="leave">Change name or pair</button></p></div>`;
+  $('leave').onclick = leave;
+}
+function leave(){ if (!confirm('Leave this pair?')) return; S = {}; save(); pair = null; L = null; render(); }
+function over(){
+  $('app').innerHTML = `<div class="card" style="text-align:center;padding:40px 18px"><h2>Time's up!</h2>
+    <p class="mute">${esc(pair.a)} &amp; ${esc(pair.b)}</p><div class="big">${pair.score}</div><p class="mute">points · ${pair.step} rounds finished</p><p>Look at the board for the podium!</p></div>`;
+}
+
+/* ---------- Mode 1: Report and Fix ---------- */
+function renderM1(info){
+  const sc = info.scene, me = info.myRole, myWord = me === 'rep' ? info.rep : info.fix;
+  const partnerDone = pair.parts[me === 'rep' ? 'fix' : 'rep'];
+  let body;
+  if (L.done){
+    body = fbHTML() + `<div class="fb wait">${partnerDone ? 'Next round loading…' : 'Waiting for your partner to finish…'}</div>`;
+  } else {
+    body = `<label>${me === 'rep' ? 'Your headline (passive)' : 'Your fix (causative)'} · use <span class="kw">${esc(myWord)}</span></label>
+      <div class="frame">${me === 'rep' ? 'Pattern: thing + was/were/have been + V3 … (headlines can drop was/were: "Homes Flooded …")' : 'Pattern: person + had/got + thing + V3 … (e.g. had the roof repaired)'}</div>
+      <textarea id="tx" placeholder="${me === 'rep' ? 'Write a passive headline about the problem…' : 'Write a causative sentence that fixes the problem…'}" autocomplete="off" autocorrect="off" spellcheck="false">${esc(L.text)}</textarea>
+      ${fbHTML()}
+      <div class="row" style="margin-top:12px"><button id="sub">${L.tries ? 'Check again (last try)' : 'Check'}</button>
+      ${L.tries ? '<button class="ghost" id="keep">Keep my answer</button>' : ''}</div>`;
+  }
+  $('app').innerHTML = `<div class="card"><span class="modeTag">Mode 1 · Report and Fix · Round ${info.round} of 2</span>
+    <div class="scene"><img src="${sc.img}" alt=""><div class="cap"><b>${esc(sc.title)}:</b> ${esc(sc.problem)}</div></div>
+    <div class="roles">
+      <div class="role rep ${me === 'rep' ? 'me' : ''}"><b class="t">📰 Reporter ${me === 'rep' ? '(you)' : '(partner)'}</b>Report the problem with a <b>passive</b> headline.<br><span class="kw">${esc(info.rep)}</span>${pair.parts.rep ? ' ✅' : ''}</div>
+      <div class="role fix ${me === 'fix' ? 'me' : ''}"><b class="t">🛠️ Fixer ${me === 'fix' ? '(you)' : '(partner)'}</b>Solve it with a <b>causative</b>: had/got + thing + V3.<br><span class="kw">${esc(info.fix)}</span>${pair.parts.fix ? ' ✅' : ''}</div>
+    </div>${body}</div>`;
+  const tx = $('tx');
+  if (tx){
+    ['paste','drop'].forEach(ev => tx.addEventListener(ev, e => { e.preventDefault(); toast('Type it yourself. Paste is off.', '#b8442f'); }));
+    tx.oninput = () => { L.text = tx.value; };
+    $('sub').onclick = () => submitM1(info, myWord);
+    if ($('keep')) $('keep').onclick = () => finishM1(info, myWord, L.lastRes, false);
+  }
+}
+function fbHTML(){
+  if (!L.fb) return '';
+  const r = L.fb, c = (v, t) => `<span class="chk ${v ? 'y' : 'n'}">${v ? '✓' : '✗'} ${t}</span>`;
+  const all = r.structure && r.keyword && r.fits;
+  return `<div class="fb ${all ? 'ok' : 'bad'}"><div class="checks">${c(r.structure, L.kind === 'rep' ? 'Passive' : 'Causative')}${c(r.keyword, 'Keyword')}${c(r.fits, 'Fits the picture')}</div>
+    ${esc(r.hint || '')}${L.pts != null ? `<div style="margin-top:6px"><b>+${L.pts} points</b></div>` : ''}${L.done && L.text ? `<div class="mute" style="margin-top:6px">“${esc(L.text)}”</div>` : ''}</div>`;
+}
+async function submitM1(info, word){
+  const text = ($('tx').value || '').trim();
+  if (text.split(/\s+/).length < 3){ toast('Write a full headline or sentence.', '#b8442f'); return; }
+  L.text = text; L.kind = info.myRole; $('sub').disabled = true; $('sub').textContent = 'Checking…';
+  let res;
+  try {
+    const j = await api('POST', {action:'ai', kind:info.myRole, problem:info.scene.problem, word, text});
+    res = j && j.ok ? j : ruleCheck(info.myRole, word, text);
+  } catch(e){ res = ruleCheck(info.myRole, word, text); }
+  L.tries++; L.fb = res; L.lastRes = res;
+  const all = res.structure && res.keyword && res.fits;
+  if (all || L.tries >= 2) return finishM1(info, word, res, all && L.tries === 1);
+  render();
+}
+async function finishM1(info, word, res, firstTime){
+  const pts = (res.structure ? 3 : 0) + (res.keyword ? 1 : 0) + (firstTime ? 1 : 0);
+  L.pts = pts; L.done = true; render();
+  post({part:info.myRole, pts, asked:1, first:firstTime ? 1 : 0, text:L.text, mode:'Report and Fix', item:info.scene.id, word});
+}
+
+/* ---------- Mode 2: Spot and Fix ---------- */
+function renderM2(info){
+  const it = info.item, words = it.s.split(' '), me = info.myRole, spotDone = !!pair.parts.spot;
+  let sent, body = '';
+  if (me === 'spot'){
+    sent = words.map((w, i) => {
+      let cls = 'w tap'; if (L.wrongs.includes(i)) cls = 'w wrong'; if ((L.found || L.done) && i === it.e) cls = 'w err';
+      return `<span class="${cls}" data-i="${i}">${esc(w)}</span>`; }).join(' ');
+    if (!L.done) body = `<p><b>🔎 You are the Spotter.</b> One word is wrong. Tap it! (+2, wrong tap −1)</p>`;
+    else body = `<div class="fb ${L.found ? 'ok' : 'bad'}">${L.found ? 'Found it!' : 'This is the wrong word.'} <b>${L.pts >= 0 ? '+' : ''}${L.pts} points</b></div>
+      <div class="fb wait">${pair.parts.cor ? 'Next round loading…' : 'Now your partner is typing the correction…'}</div>`;
+  } else {
+    sent = words.map((w, i) => `<span class="w ${spotDone && i === it.e ? (L.done && L.ok ? 'fixed' : 'err') : ''}">${esc(spotDone && i === it.e && L.done ? it.ok[0] + ((w.match(/[.?!,]$/) || [''])[0]) : w)}</span>`).join(' ');
+    if (!spotDone) body = `<p><b>✏️ You are the Corrector.</b></p><div class="fb wait">Your partner is finding the wrong word. Think: which word is wrong, and what should it be?</div>`;
+    else if (!L.done) body = `<p><b>✏️ You are the Corrector.</b> Your partner found the wrong word. Type the correct word (+3).</p>
+      <input type="text" id="cx" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Correct word">
+      ${L.tries ? '<div class="fb bad">Not quite. One more try.</div>' : ''}
+      <div class="row" style="margin-top:12px"><button id="csub">Check</button></div>`;
+    else body = `<div class="fb ${L.ok ? 'ok' : 'bad'}">${L.ok ? 'Correct!' : 'The answer is <b>' + esc(it.ok[0]) + '</b>.'} ${esc(it.why)} <b>+${L.pts} points</b></div>`;
+  }
+  $('app').innerHTML = `<div class="card"><span class="modeTag">Mode 2 · Spot and Fix · Round ${info.round} of 2</span>
+    <div class="roles"><div class="role rep ${me === 'spot' ? 'me' : ''}"><b class="t">🔎 Spotter ${me === 'spot' ? '(you)' : '(partner)'}</b>Tap the wrong word.${spotDone ? ' ✅' : ''}</div>
+    <div class="role fix ${me === 'cor' ? 'me' : ''}"><b class="t">✏️ Corrector ${me === 'cor' ? '(you)' : '(partner)'}</b>Type the correct word.${pair.parts.cor ? ' ✅' : ''}</div></div>
+    <div class="sent" id="sent">${sent}</div>${body}</div>`;
+  if (me === 'spot' && !L.done) document.querySelectorAll('#sent .w.tap').forEach(el => el.onclick = () => tapWord(info, +el.dataset.i));
+  if ($('csub')){ const cx = $('cx'); cx.focus(); ['paste','drop'].forEach(ev => cx.addEventListener(ev, e => e.preventDefault()));
+    cx.onkeydown = e => { if (e.key === 'Enter') checkCor(info); }; $('csub').onclick = () => checkCor(info); }
+}
+function tapWord(info, i){
+  if (L.done) return;
+  if (i === info.item.e){ L.found = true; L.done = true; L.pts = 2 - L.wrongs.length; }
+  else { L.wrongs.push(i); toast('Not that one! −1', '#b8442f'); if (L.wrongs.length >= 3){ L.done = true; L.found = false; L.pts = -3; } }
+  render();
+  if (L.done) post({part:'spot', pts:L.pts, asked:1, first:L.wrongs.length ? 0 : 1, text:info.item.s.split(' ')[i], mode:'Spot and Fix', item:info.item.id});
+}
+function checkCor(info){
+  const v = ($('cx').value || '').trim().toLowerCase().replace(/[.,!?"]/g, '');
+  if (!v) return;
+  const ok = info.item.ok.includes(v);
+  L.tries++;
+  if (ok || L.tries >= 2){ L.ok = ok; L.done = true; L.pts = ok ? (L.tries === 1 ? 3 : 2) : 0; render();
+    post({part:'cor', pts:L.pts, asked:1, first:ok && L.tries === 1 ? 1 : 0, text:v, mode:'Spot and Fix', item:info.item.id}); }
+  else render();
+}
+
+/* ---------- sync ---------- */
+async function post(extra){
+  const body = Object.assign({action:'done', code:S.code, step:L.step, epoch:S.epoch, name:S.name}, extra);
+  for (let k = 0; k < 4; k++){
+    try { const j = await api('POST', body); if (j.stale){ return resetLocal(); } if (j.pair) setPair(j.pair); return; }
+    catch(e){ await new Promise(r => setTimeout(r, 1200)); }
+  }
+  toast('Connection problem. Your answer will be sent again.', '#b8442f');
+}
+function setPair(p){
+  const prevStep = pair ? pair.step : null;
+  pair = p;
+  if (prevStep != null && p.step > prevStep && timer.running) toast('Round complete! Pair score: ' + p.score);
+}
+function resetLocal(){ S = {}; save(); pair = null; L = null; render(); }
+async function poll(){
+  if (!S.code || !S.role) return;
+  try {
+    const j = await api('GET', null, 'action=pair&code=' + encodeURIComponent(S.code));
+    if (!j.ok) return;
+    timer = j.timer; skew = j.now - Date.now();
+    if (S.epoch && String(j.epoch) !== String(S.epoch)) return resetLocal();
+    if (!j.pair) return resetLocal();
+    setPair(j.pair);
+    const sig = JSON.stringify([pair.step, pair.parts, pair.a, pair.b, pair.score, timer.running, timer.expirationMs]);
+    if (sig !== lastSig){ lastSig = sig; const ae = document.activeElement; const typing = ae && (ae.id === 'tx' || ae.id === 'cx') && L && L.step === pair.step && !L.done;
+      if (!typing) render(); else { $('score').textContent = pair.score; } }
+  } catch(e){}
+}
+function clock(){
+  if (!timer.running || !timer.expirationMs){ $('clock').textContent = timer.expirationMs && !timer.running ? '0:00' : '--:--'; return; }
+  const ms = Math.max(0, timer.expirationMs - (Date.now() + skew)), s = Math.ceil(ms / 1000);
+  $('clock').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  if (ms <= 0){ timer.running = false; render(); }
+}
+let toastT;
+function toast(msg, color){ const t = $('toast'); t.textContent = msg; t.style.background = color || '#2f7d52'; t.classList.remove('hidden'); t.style.opacity = 1;
+  clearTimeout(toastT); toastT = setTimeout(() => { t.style.opacity = 0; setTimeout(() => t.classList.add('hidden'), 400); }, 1800); }
+
+render(); loadRoster(); poll(); setInterval(poll, POLL_MS); setInterval(clock, 500);
+</script>
+</body>
+</html>
